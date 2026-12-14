@@ -1,117 +1,527 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AryCodes - Resume Maker</title>
-    <script src="script.js"></script>
-    <link rel="stylesheet" href="styles.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>ResumeStudio | Minimal Resume Builder</title>
+  <meta name="description" content="A minimal, handcrafted resume builder with live A4 preview and print-ready PDF export.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <a class="skip-link" href="#editor-panel">Skip to resume editor</a>
 
-    <div id="resume">
-        <h1>AryCodes Resume Maker</h1>
-
-        <label for="fullName">Full Name:</label>
-        <input type="text" id="fullName">
-
-        <label for="jobTitle">Job Title:</label>
-        <input type="text" id="jobTitle">
-
-        <label for="email">Email:</label>
-        <input type="text" id="email">
-
-        <label for="phone">Phone:</label>
-        <input type="text" id="phone">
-
-        <label for="dob">Date of Birth:</label>
-        <input type="date" id="dob">
-
-        <label for="address">Address:</label>
-        <textarea id="address"></textarea>
-
-        <h2>Education</h2>
-        <label for="education">Education:</label>
-        <textarea id="education"></textarea>
-
-        <h2>Work Experience</h2>
-        <label for="workExperience">Work Experience:</label>
-        <textarea id="workExperience"></textarea>
-
-        <h2>Skills</h2>
-        <label for="skills">Skills:</label>
-        <textarea id="skills"></textarea>
-
-        <h2>Summary</h2>
-        <label for="summary">Summary:</label>
-        <textarea id="summary"></textarea>
-
-
-
-        <button onclick="updateResume()">Generate Resume</button>
-        <button onclick="printResume()">Print Resume</button>
-
-
-        <div id="output"></div>
+  <!-- =========================================================
+       TOP APPLICATION BAR
+       ========================================================= -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand">
+        <svg class="brand-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+          <line x1="9" y1="7" x2="15" y2="7"></line>
+          <line x1="9" y1="12" x2="15" y2="12"></line>
+          <line x1="9" y1="17" x2="12" y2="17"></line>
+        </svg>
+        <span class="brand-name">ResumeStudio</span>
+      </div>
     </div>
 
-    <script>
-        function updateResume() {
-            const fullName = document.getElementById('fullName').value;
-            const jobTitle = document.getElementById('jobTitle').value;
-            const email = document.getElementById('email').value;
-            const phone = document.getElementById('phone').value;
-            const dob = document.getElementById('dob').value;
+    <div class="header-right">
+      <div class="dropdown-wrap">
+        <button type="button" class="btn btn-ghost btn-sm dropdown-trigger" id="data-menu-btn" aria-expanded="false" aria-haspopup="true">
+          Data
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="dropdown-menu" id="data-dropdown" role="menu" hidden>
+          <button type="button" class="dropdown-item" id="menu-load-sample-btn" role="menuitem">Load Sample</button>
+          <hr class="dropdown-divider">
+          <button type="button" class="dropdown-item" id="export-json-btn" role="menuitem">Export JSON</button>
+          <label class="dropdown-item file-label" for="import-json-input" role="menuitem">
+            Import JSON
+            <input type="file" id="import-json-input" accept="application/json,.json" hidden>
+          </label>
+          <hr class="dropdown-divider">
+          <button type="button" class="dropdown-item text-danger" id="clear-resume-btn" role="menuitem">Clear Resume</button>
+        </div>
+      </div>
 
-            const address = document.getElementById('address').value;
-            const education = document.getElementById('education').value;
-            const workExperience = document.getElementById('workExperience').value;
-            const skills = document.getElementById('skills').value;
-            const summary = document.getElementById('summary').value;
+      <button type="button" class="btn btn-primary btn-sm" id="download-pdf-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Download PDF</span>
+      </button>
+    </div>
+  </header>
 
-            const output = document.getElementById('output');
-            output.innerHTML = `
-        <h2>${fullName}</h2>
-        <p>${jobTitle}</p>
-        <p>Email: ${email}</p>
-        <p>Phone: ${phone}</p>
-        <p>Date of Birth: ${dob}</p>
-        <p>Address: ${address}</p>
+  <!-- Mobile Screen Switcher -->
+  <nav class="mobile-nav-bar" aria-label="Workspace view">
+    <div class="mobile-tab-pill">
+      <button type="button" class="mobile-tab is-active" id="tab-edit" role="tab" aria-selected="true" aria-controls="editor-panel">
+        Edit Resume
+      </button>
+      <button type="button" class="mobile-tab" id="tab-preview" role="tab" aria-selected="false" aria-controls="preview-panel">
+        Live Preview
+      </button>
+    </div>
+  </nav>
 
-        <h2>Education</h2>
-        <ul>${formatList(education)}</ul>
+  <!-- =========================================================
+       TWO-COLUMN WORKSPACE
+       ========================================================= -->
+  <div class="workspace-layout">
+    <!-- LEFT PANEL: ACCORDION EDITOR (NO REDUNDANT HEADINGS) -->
+    <aside class="editor-panel" id="editor-panel" aria-label="Resume editor">
+      <div class="accordion-container" id="accordion-container">
+        <!-- 1. Personal Details -->
+        <section class="acc-item is-open" data-acc-section="personal">
+          <button type="button" class="acc-trigger" aria-expanded="true" aria-controls="acc-body-personal">
+            <span class="acc-trigger-title">Personal details</span>
+            <span class="acc-indicator" aria-hidden="true">&minus;</span>
+          </button>
+          <div class="acc-body" id="acc-body-personal">
+            <!-- Photo Upload Area -->
+            <div class="photo-upload-card">
+              <div class="photo-preview-wrap">
+                <img id="avatar-preview-img" src="" alt="Profile preview" class="avatar-preview-img" hidden>
+                <div id="avatar-placeholder" class="avatar-placeholder" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </div>
+              </div>
+              <div class="photo-actions">
+                <div class="photo-btn-row">
+                  <label class="btn btn-outline btn-sm file-label" for="photo-file-input">
+                    Browse photo
+                    <input type="file" id="photo-file-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+                  </label>
+                  <button type="button" class="btn btn-ghost btn-sm text-muted" id="remove-photo-btn">
+                    Remove
+                  </button>
+                </div>
+                <label class="photo-toggle-label">
+                  <input type="checkbox" id="personal-showPhoto" data-personal-toggle="showPhoto" checked>
+                  <span>Include photo on resume</span>
+                </label>
+              </div>
+            </div>
 
-        <h2>Work Experience</h2>
-        <ul>${formatList(workExperience)}</ul>
+            <!-- Personal Fields -->
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="personal-fullName">Full name <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="personal-fullName" data-personal="fullName" placeholder="e.g. Christina Sebastian" required>
+              </div>
+              <div class="field">
+                <label for="personal-title">Job title / Professional title</label>
+                <input type="text" id="personal-title" data-personal="title" placeholder="e.g. UI UX Designer">
+              </div>
+            </div>
 
-        <h2>Skills</h2>
-        <ul>${formatList(skills)}</ul>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="personal-email">Email address</label>
+                <input type="email" id="personal-email" data-personal="email" placeholder="e.g. christina1992@gmail.com">
+              </div>
+              <div class="field">
+                <div class="label-row">
+                  <label for="personal-phone">Mobile number</label>
+                  <label class="toggle-inline">
+                    <input type="checkbox" data-personal-toggle="showPhone" checked>
+                    <span>Show</span>
+                  </label>
+                </div>
+                <input type="tel" id="personal-phone" data-personal="phone" placeholder="e.g. +00 9876543210">
+              </div>
+            </div>
 
-        <h2>Summary</h2>
-        <p>${summary}</p>
-      `;
-        }
+            <div class="field">
+              <div class="label-row">
+                <label for="personal-location">Address / Location</label>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-personal-toggle="showLocation" checked>
+                  <span>Show</span>
+                </label>
+              </div>
+              <input type="text" id="personal-location" data-personal="location" placeholder="e.g. 123 Main Street, Cityville, State 12345 United States">
+            </div>
+          </div>
+        </section>
 
-        function formatList(text) {
-            const items = text.split('\n\n').map(group => {
-                const groupItems = group.split('\n').map(item => item.trim());
-                return `<ul>${groupItems.map(item => `<li>${item}</li>`).join('')}</ul>`;
-            });
+        <!-- 2. Professional Summary -->
+        <section class="acc-item" data-acc-section="summary">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-body-summary">
+            <span class="acc-trigger-title">Professional summary</span>
+            <span class="acc-indicator" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-body" id="acc-body-summary" hidden>
+            <div class="field">
+              <label for="personal-summary">Summary text</label>
+              <textarea id="personal-summary" data-personal="summary" rows="3" placeholder="A concise 1 to 2 sentence summary of your background and professional focus..."></textarea>
+            </div>
+          </div>
+        </section>
 
-            return items.join('<br>');
-        }
-    </script>
+        <!-- 3. Links & Websites (Formatted as website.com/username) -->
+        <section class="acc-item" data-acc-section="links">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-body-links">
+            <span class="acc-trigger-title">Links &amp; websites</span>
+            <span class="acc-indicator" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-body" id="acc-body-links" hidden>
+            <p class="section-help-text">Enter any website or profile URLs. On the resume they format cleanly as website.com/username and open directly when clicked.</p>
 
-    <a id="floating-button" href="https://www.instagram.com/arycodes" target="_blank"
-        style="position:fixed;bottom:20px;right:20px;background-color:#fff;color:#000;border:none;border-radius:50%;padding:15px;cursor:pointer;box-shadow:0 4px 8px rgba(0,0,0,0.2);transition:background-color 0.3s ease,transform 0.3s ease;display:flex;align-items:center;justify-content:center;text-decoration:none;transform-style:preserve-3d;perspective:1000px;">
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js"></script>
-        <i class="fab fa-instagram"
-            style="font-size:24px;transform:rotateY(0deg);transition:transform 0.3s ease;"></i>
-    </a>
+            <div class="field">
+              <div class="label-row">
+                <label for="link-1">Primary portfolio / Website URL</label>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-personal-toggle="showLink1" checked>
+                  <span>Show</span>
+                </label>
+              </div>
+              <input type="text" id="link-1" data-personal="link1" placeholder="e.g. portfolio.com/christina">
+            </div>
 
+            <div class="field">
+              <div class="label-row">
+                <label for="link-2">Professional profile URL</label>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-personal-toggle="showLink2" checked>
+                  <span>Show</span>
+                </label>
+              </div>
+              <input type="text" id="link-2" data-personal="link2" placeholder="e.g. linkedin.com/in/christina">
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="link-3">Secondary profile / Work URL</label>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-personal-toggle="showLink3" checked>
+                  <span>Show</span>
+                </label>
+              </div>
+              <input type="text" id="link-3" data-personal="link3" placeholder="e.g. designsite.com/christina">
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="link-4">Additional URL (optional)</label>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-personal-toggle="showLink4" checked>
+                  <span>Show</span>
+                </label>
+              </div>
+              <input type="text" id="link-4" data-personal="link4" placeholder="e.g. personalblog.com/christina">
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Experience -->
+        <section class="acc-item" data-acc-section="experience">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-body-experience">
+            <span class="acc-trigger-title">Experience</span>
+            <span class="acc-indicator" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-body" id="acc-body-experience" hidden>
+            <div id="experience-list" class="repeatable-list"></div>
+            <button type="button" class="btn btn-outline btn-add" data-add-item="experience">
+              + Add Experience
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. Education -->
+        <section class="acc-item" data-acc-section="education">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-body-education">
+            <span class="acc-trigger-title">Education</span>
+            <span class="acc-indicator" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-body" id="acc-body-education" hidden>
+            <div id="education-list" class="repeatable-list"></div>
+            <button type="button" class="btn btn-outline btn-add" data-add-item="education">
+              + Add Education
+            </button>
+          </div>
+        </section>
+
+        <!-- 6. Skills -->
+        <section class="acc-item" data-acc-section="skills">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-body-skills">
+            <span class="acc-trigger-title">Skills</span>
+            <span class="acc-indicator" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-body" id="acc-body-skills" hidden>
+            <p class="section-help-text">Add your key competencies, software, or tools. Displayed as crisp tags on your resume.</p>
+
+            <div class="skill-input-row">
+              <input type="text" id="skill-name-input" placeholder="Type a skill and press Enter (e.g. Figma, Leadership, Excel)">
+              <button type="button" class="btn btn-primary btn-sm" id="add-skill-btn">Add</button>
+            </div>
+
+            <!-- Quick Suggestions -->
+            <div class="quick-skills-wrap">
+              <span class="quick-skills-label">Quick add suggestions:</span>
+              <div class="quick-chips">
+                <button type="button" class="chip" data-quick-skill="Figma">+ Figma</button>
+                <button type="button" class="chip" data-quick-skill="Adobe XD">+ Adobe XD</button>
+                <button type="button" class="chip" data-quick-skill="Sketch">+ Sketch</button>
+                <button type="button" class="chip" data-quick-skill="Adobe Photoshop">+ Photoshop</button>
+                <button type="button" class="chip" data-quick-skill="Adobe Illustrator">+ Illustrator</button>
+                <button type="button" class="chip" data-quick-skill="Project Management">+ Project Management</button>
+                <button type="button" class="chip" data-quick-skill="Strategic Planning">+ Strategic Planning</button>
+                <button type="button" class="chip" data-quick-skill="Data Analysis">+ Data Analysis</button>
+              </div>
+            </div>
+
+            <div id="skills-editor-list" class="skills-editor-list"></div>
+          </div>
+        </section>
+
+        <!-- 7. Projects & Portfolio -->
+        <section class="acc-item" data-acc-section="projects">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-body-projects">
+            <span class="acc-trigger-title">Projects &amp; portfolio</span>
+            <span class="acc-indicator" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-body" id="acc-body-projects" hidden>
+            <div class="extra-subblock-head">
+              <p class="section-help-text" style="margin:0;">Highlight key client or personal projects.</p>
+              <label class="toggle-inline">
+                <input type="checkbox" data-section-toggle="projects" checked>
+                <span>Show section</span>
+              </label>
+            </div>
+            <div id="projects-list" class="repeatable-list"></div>
+            <button type="button" class="btn btn-outline btn-add" data-add-item="projects">
+              + Add Project
+            </button>
+          </div>
+        </section>
+
+        <!-- 8. Additional Details -->
+        <section class="acc-item" data-acc-section="more">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-body-more">
+            <div class="acc-trigger-left">
+              <span class="acc-trigger-title">Additional details</span>
+              <span class="badge-subtle">Certifications, Awards, Languages</span>
+            </div>
+            <span class="acc-indicator" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-body" id="acc-body-more" hidden>
+            <!-- Certifications -->
+            <div class="extra-subblock">
+              <div class="extra-subblock-head">
+                <h3>Certifications &amp; Licenses</h3>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-section-toggle="certifications" checked>
+                  <span>Include</span>
+                </label>
+              </div>
+              <div id="certifications-list" class="repeatable-list"></div>
+              <button type="button" class="btn btn-outline btn-add" data-add-item="certifications">
+                + Add Certification
+              </button>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- Achievements / Awards -->
+            <div class="extra-subblock">
+              <div class="extra-subblock-head">
+                <h3>Honors &amp; Awards</h3>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-section-toggle="achievements" checked>
+                  <span>Include</span>
+                </label>
+              </div>
+              <div id="achievements-list" class="repeatable-list"></div>
+              <button type="button" class="btn btn-outline btn-add" data-add-item="achievements">
+                + Add Award / Honor
+              </button>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- Languages -->
+            <div class="extra-subblock">
+              <div class="extra-subblock-head">
+                <h3>Languages</h3>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-section-toggle="languages">
+                  <span>Include</span>
+                </label>
+              </div>
+              <input type="text" id="extra-languages" data-extra="languages" placeholder="e.g. English (Fluent), Spanish (Conversational)">
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- Interests & Activities -->
+            <div class="extra-subblock">
+              <div class="extra-subblock-head">
+                <h3>Interests &amp; Activities</h3>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-section-toggle="interests">
+                  <span>Include</span>
+                </label>
+              </div>
+              <input type="text" id="extra-interests" data-extra="interests" placeholder="e.g. Typography, Photography, Architecture, Hiking">
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Design & Formatting -->
+        <section class="acc-item" data-acc-section="design">
+          <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-body-design">
+            <span class="acc-trigger-title">Design &amp; formatting</span>
+            <span class="acc-indicator" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-body" id="acc-body-design" hidden>
+            <!-- Template Picker -->
+            <div class="design-field-group">
+              <label class="design-label">Resume Template</label>
+              <div class="template-picker" role="radiogroup" aria-label="Resume template">
+                <button type="button" class="template-option is-selected" data-template="modern" aria-checked="true" role="radio">
+                  <span class="template-badge">Agency Minimal</span>
+                  <strong>Modern</strong>
+                  <span>Clean header, link pills, date tags, compact skill chips</span>
+                </button>
+                <button type="button" class="template-option" data-template="classic" aria-checked="false" role="radio">
+                  <span class="template-badge">Executive</span>
+                  <strong>Classic</strong>
+                  <span>Traditional single-column layout with refined section rules</span>
+                </button>
+                <button type="button" class="template-option" data-template="minimal" aria-checked="false" role="radio">
+                  <span class="template-badge">ATS Friendly</span>
+                  <strong>Minimal</strong>
+                  <span>High-contrast monochrome format for automated parsers</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Typography & Sizing -->
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="style-font">Font Family</label>
+                <select id="style-font" data-style="font">
+                  <option value="sans">Clean Modern Sans (Inter / System)</option>
+                  <option value="serif">Classic Editorial Serif (Georgia)</option>
+                  <option value="neutral">Neutral Grotesk (Helvetica / Arial)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="style-fontSize">Font Size</label>
+                <select id="style-fontSize" data-style="fontSize">
+                  <option value="9.5pt">Compact (9.5pt)</option>
+                  <option value="10.5pt" selected>Standard (10.5pt)</option>
+                  <option value="11.5pt">Comfortable (11.5pt)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="style-margin">Page Margins</label>
+                <select id="style-margin" data-style="margin">
+                  <option value="12mm">Compact (12mm)</option>
+                  <option value="16mm" selected>Standard (16mm)</option>
+                  <option value="20mm">Comfortable (20mm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="style-lineHeight">Line Spacing</label>
+                <select id="style-lineHeight" data-style="lineHeight">
+                  <option value="1.4">Tight (1.40)</option>
+                  <option value="1.5" selected>Standard (1.50)</option>
+                  <option value="1.62">Relaxed (1.62)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Accent Tone -->
+            <div class="field">
+              <label for="style-accent">Accent Tone</label>
+              <div class="accent-swatches">
+                <button type="button" class="swatch is-active" data-accent="#111827" aria-label="Slate Black" style="background:#111827"></button>
+                <button type="button" class="swatch" data-accent="#2563eb" aria-label="Royal Blue" style="background:#2563eb"></button>
+                <button type="button" class="swatch" data-accent="#0f766e" aria-label="Deep Teal" style="background:#0f766e"></button>
+                <button type="button" class="swatch" data-accent="#4f46e5" aria-label="Indigo" style="background:#4f46e5"></button>
+                <button type="button" class="swatch" data-accent="#4b5563" aria-label="Cool Gray" style="background:#4b5563"></button>
+                <input type="color" id="style-accent" data-style="accent" value="#111827" aria-label="Custom accent color">
+              </div>
+            </div>
+
+            <!-- Section Order -->
+            <div class="design-field-group">
+              <label class="design-label">Section Ordering</label>
+              <p class="section-help-text">Reorder sections on your resume using the arrows.</p>
+              <ul id="section-order-list" class="section-order-list"></ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: LIVE A4 PREVIEW (NO REDUNDANT TOP TOOLBAR) -->
+    <section class="preview-panel" id="preview-panel" aria-label="Live A4 resume preview">
+      <!-- Preview Stage Container -->
+      <div class="preview-viewport-scroll" id="preview-viewport">
+        <div class="preview-stage" id="preview-stage">
+          <!-- Rendered A4 pages are placed here dynamically -->
+        </div>
+      </div>
+
+      <!-- Single Bottom Pagination & Quiet Save Status Bar -->
+      <div class="preview-bottom-bar">
+        <div class="bottom-status-wrap">
+          <span class="save-status-quiet" id="save-status" aria-live="polite">
+            <svg class="save-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="save-status-text">Saved locally</span>
+          </span>
+        </div>
+
+        <div class="pagination-controls">
+          <button type="button" class="page-nav-btn" id="page-prev-btn" aria-label="Previous page" title="Previous page">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <span class="pagination-label" id="pagination-indicator">1 / 1</span>
+          <button type="button" class="page-nav-btn" id="page-next-btn" aria-label="Next page" title="Next page">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hidden measurement sandbox used to paginate entries cleanly onto A4 pages -->
+  <div id="measure-sandbox" class="measure-sandbox" aria-hidden="true"></div>
+
+  <!-- Confirmation Dialog -->
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="dialog-content">
+      <h2 id="confirm-title" class="dialog-title">Confirm Action</h2>
+      <p id="confirm-message" class="dialog-msg"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js" defer></script>
 </body>
-
 </html>
